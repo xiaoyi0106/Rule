@@ -1,0 +1,96 @@
+# Sub-Store mihomo 配置模板:Telegram 走香港 / AI 走美国
+# 用法:Sub-Store 文件 -> 新建 mihomo 配置 -> 来源选「本地内容」粘贴本文件
+#       -> 添加处理操作「从订阅添加节点」选你的订阅/组合订阅 -> 保存
+#       -> 把文件输出链接导入 Clash Verge
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  fallback:
+    - 8.8.8.8
+    - 1.1.1.1
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+
+proxies: []
+
+proxy-groups:
+  - name: PROXY
+    type: select
+    include-all: true
+  - name: Hong Kong
+    type: url-test
+    include-all: true
+    filter: "(?i)香港|HK|Hong Kong|hongkong"
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+  - name: United States
+    type: url-test
+    include-all: true
+    filter: "(?i)美国|US|United States|America"
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+  - name: AI
+    type: select
+    proxies: [United States, PROXY]
+  - name: Telegram
+    type: select
+    proxies: [Hong Kong, PROXY]
+  - name: FINAL
+    type: select
+    proxies: [PROXY, DIRECT]
+
+rule-providers:
+  lan:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Lan/Lan.yaml"
+    path: ./rules/lan.yaml
+    interval: 86400
+  telegram:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.yaml"
+    path: ./rules/telegram.yaml
+    interval: 86400
+  ai:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/xiaoyi0106/Rule/main/Clash/AI.yaml"
+    path: ./rules/ai.yaml
+    interval: 86400
+  china:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/China/China.yaml"
+    path: ./rules/china.yaml
+    interval: 86400
+
+rules:
+  - RULE-SET,lan,DIRECT
+  - RULE-SET,telegram,Telegram
+  - RULE-SET,ai,AI
+  - RULE-SET,china,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,FINAL
